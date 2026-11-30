@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'rezervacije',
     'rest_framework',
     'mobilni_api',
+    'rest_framework_simplejwt.token_blacklist',
 ]
 
 MIDDLEWARE = [

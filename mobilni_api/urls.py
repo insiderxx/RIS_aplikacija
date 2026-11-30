@@ -4,6 +4,8 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
 )
 
+from rest_framework_simplejwt.views import TokenBlacklistView
+
 from .views import (IgriscaListAPIView, 
                     OpremaListAPI, 
                     RegistracijaAPIView, 
@@ -46,5 +48,8 @@ urlpatterns = [
     path("rezervacije/<int:rezervacija_id>/preklic/", PreklicRezervacijeAPIView.as_view(), name="preklic_rezervacije"),
 
     #podatki o uporabniku
-    path("uporabnik/", UporabnikAPIView.as_view(), name="api_uporabnik")
+    path("uporabnik/", UporabnikAPIView.as_view(), name="api_uporabnik"),
+
+    #odjava
+    path("odjava/", TokenBlacklistView.as_view(), name="api_odjava")
 ]
