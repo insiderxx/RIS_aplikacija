@@ -16,7 +16,14 @@ from .views import (IgriscaListAPIView,
                     TrenerjiListAPIView,
                     MojeRezervacijeAPIView,
                     PreklicRezervacijeAPIView,
-                    UporabnikAPIView
+                    UporabnikAPIView,
+                    AdminIgriscaDetailAPIView,
+                    AdminIgriscaListCreateAPIView,
+                    AdminOpremaDetailAPIView,
+                    AdminOpremaListCreateAPIView,
+                    AdminUporabnikiListAPIView,
+                    AdminSpremeniVlogoAPIView,
+                    TrenerCenaAPIView
                     )
 
 
@@ -50,6 +57,21 @@ urlpatterns = [
     #podatki o uporabniku
     path("uporabnik/", UporabnikAPIView.as_view(), name="api_uporabnik"),
 
-    #odjava
-    path("odjava/", TokenBlacklistView.as_view(), name="api_odjava")
+    #odjava - razveljavi refresh token, ne more novega dobiti, access pa se vendo deluje za svoj čas
+    path("odjava/", TokenBlacklistView.as_view(), name="api_odjava"),
+
+    #administrator stvari
+    #igrrisca
+    path("admin/igrisca/", AdminIgriscaListCreateAPIView.as_view(), name="api_admin_igrisca"),
+    path("admin/igrisca/<int:pk>/", AdminIgriscaDetailAPIView.as_view(), name="api_admin_igrisca_detail"),
+    #oprema
+    path("admin/oprema/", AdminOpremaListCreateAPIView.as_view(), name="api_admin_oprema"),
+    path("admin/oprema/<int:pk>/", AdminOpremaDetailAPIView.as_view(), name="api_admin_oprema_detail"),
+    #uporabniki
+    path("admin/uporabniki/", AdminUporabnikiListAPIView.as_view(), name="api_admin_uporabniki"),
+    path("admin/uporabniki/<int:pk>/vloga/", AdminSpremeniVlogoAPIView.as_view(), name="api_admin_spremeni_vlogo"),
+
+
+    #trener cena
+    path("trener/cena/", TrenerCenaAPIView.as_view(), name="api_trener_cena"),
 ]

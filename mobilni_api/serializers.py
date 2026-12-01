@@ -101,3 +101,30 @@ class UporabnikSerializer(serializers.ModelSerializer):
             "telefon",
             "role"
         ]
+
+#spreminjanje vloge v trenerja in izven - ne posega v admine ali druge atribute kot je role
+class AdminSpremeniVlogoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ["role"]
+
+    def validate_role(self,value):
+        if value not in [User.Role.UPORABNIK, User.Role.TRENER]:
+            raise serializers.ValidationError(
+                "Dovoljeno je spreminjanje samo vlog uporabnik in trener"
+            )
+        return value
+
+#za trenerja da lahko svojo ceno spremeni
+class TrenerCenaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ["cena_ura"]
+
+    #da bo pravilna cena
+    def validate_cena_ura(self, value):
+        if value <= 0:
+            raise serializers.ValidationError(
+                "Urna postavka mora biti večja od 0"
+            )
+        return value

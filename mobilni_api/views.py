@@ -11,7 +11,7 @@ from django.shortcuts import get_object_or_404
 from datetime import date
 
 from rezervacije.models import Igrisca, Oprema, Rezervacija, User
-from .serializers import IgriscaSerializer, OpremaSerializer, RegistracijaSerializer, RezervacijaSerializer, TrenerSerializer, UporabnikSerializer
+from .serializers import IgriscaSerializer, OpremaSerializer, RegistracijaSerializer, RezervacijaSerializer, TrenerSerializer, UporabnikSerializer, AdminSpremeniVlogoSerializer, TrenerCenaSerializer
 
 #vrne JSON vseh aktivnih igrišč
 class IgriscaListAPIView(generics.ListAPIView):
@@ -231,3 +231,75 @@ class UporabnikAPIView(generics.RetrieveAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+#samo za administratorja
+class SamoAdministrator(BasePermission):
+    def has_permission(self, request, view):
+        return (
+            request.user.is_authenticated
+            and request.user.je_admin()
+        )
+
+#admin ustvari igrisce
+class AdminIgriscaListCreateAPIView(generics.ListCreateAPIView):
+    serializer_class = IgriscaSerializer
+    permission_classes = [SamoAdministrator]
+
+#mora vse dobit tudi neaktivirana
+    def get_queryset(self):
+        return Igrisca.objects.all()
+
+#da bo loh urejal PATCH
+class AdminIgriscaDetailAPIView(generics.RetrieveUpdateAPIView):
+    serializer_class = IgriscaSerializer
+    permission_classes = [SamoAdministrator]
+    queryset = Igrisca.objects.all()
+
+
+#admin ustvari in pregleda vso opremo
+class AdminOpremaListCreateAPIView(generics.ListCreateAPIView):
+    serializer_class = OpremaSerializer
+    permission_classes = [SamoAdministrator]
+
+    def get_queryset(self):
+        return Oprema.objects.all()
+
+#admin ureja opremo s patch
+class AdminOpremaDetailAPIView(generics.RetrieveUpdateAPIView):
+    serializer_class = OpremaSerializer
+    permission_classes = [SamoAdministrator]
+    queryset = Oprema.objects.all()
+
+#admin vidi vse uporabnike
+class AdminUporabnikiListAPIView(generics.ListAPIView):
+    serializer_class = UporabnikSerializer
+    permission_classes = [SamoAdministrator]
+
+    def get_queryset(self):
+        return User.objects.all().order_by("username")
+
+#spreminjanje vloge uporabnikov in trenerjev, ne adminov
+class AdminSpremeniVlogoAPIView(generics.UpdateAPIView):
+    serializer_class = AdminSpremeniVlogoSerializer
+    permission_classes = [SamoAdministrator]
+    queryset = User.objects.all()
+    http_method_names = ["patch", "head", "options"] #samo to dovolimo
+
+    def get_object(self):
+        uporabnik = super().get_object()
+
+        if uporabnik.je_admin():
+            raise ValidationError(
+                "Vloge administratorja ni mogoče spreminjati."
+            )
+
+        return uporabnik
+
+#da bo trener lahko spreminjal svojo ceno
+class TrenerCenaAPIView(generics.RetrieveUpdateAPIView):
+    serializer_class = TrenerCenaSerializer
+    permission_classes = [SamoTrener]
+
+    def get_object(self):
+        return self.request.user #vrne trenutnega prijavljenega
