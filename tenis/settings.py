@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'mobilni_api',
     'rest_framework_simplejwt.token_blacklist',
+    'drf_spectacular',
 ]
 
 MIDDLEWARE = [
@@ -146,4 +147,11 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
     ),
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Tenis API',
+    'DESCRIPTION': 'API za rezervacijo teniških igrišč',
+    'VERSION': '1.0.0',
 }
